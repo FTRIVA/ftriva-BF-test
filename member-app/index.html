@@ -244,6 +244,53 @@ body.admin-mode{background:var(--bg);color:var(--text-primary);font-family:-appl
 }
 /* ===== END DATA-DRIVEN KPI RINGS + MOBILE NAV FIT ===== */
 
+
+/* ===== MOBILE ADMIN NAVIGATION — FIXED VIEWPORT ANCHOR ===== */
+@media(max-width:850px){
+ body.admin-mode #app{overflow:visible}
+ body.admin-mode .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+ body.admin-mode .layout{display:block;min-width:0}
+ body.admin-mode #side.side{
+  position:fixed!important;
+  top:auto!important;
+  left:calc(12px + env(safe-area-inset-left,0px))!important;
+  right:calc(12px + env(safe-area-inset-right,0px))!important;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+  width:auto!important;height:auto!important;max-width:none!important;min-width:0!important;
+  display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:3px!important;
+  margin:0!important;padding:7px!important;box-sizing:border-box!important;
+  overflow:visible!important;overscroll-behavior:contain;
+  border-radius:28px!important;z-index:9999!important;
+  background:rgba(255,255,255,.94)!important;
+  box-shadow:0 12px 36px rgba(24,29,42,.16),0 2px 7px rgba(24,29,42,.05)!important;
+  border:1px solid rgba(255,255,255,.96)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.35)!important;
+  backdrop-filter:blur(22px) saturate(1.35)!important;
+ }
+ body.admin-mode #side.side>.nav{
+  position:relative!important;display:block!important;flex:1 1 20%!important;
+  width:20%!important;min-width:0!important;max-width:20%!important;
+  margin:0!important;padding:14px 1px!important;box-sizing:border-box!important;
+  overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;
+  text-align:center!important;line-height:1.15!important;
+  font-size:clamp(9px,2.5vw,11px)!important;letter-spacing:-.025em!important;
+  border-radius:999px!important;touch-action:manipulation;
+ }
+ body.admin-mode #side.side>.admin-more-menu{
+  position:absolute!important;left:auto!important;right:0!important;
+  bottom:calc(100% + 12px)!important;top:auto!important;
+  width:min(260px,calc(100vw - 48px))!important;max-height:55vh!important;
+  overflow:auto!important;z-index:10000!important;
+ }
+ body.admin-mode #side.side>.admin-more-menu[hidden]{display:none!important}
+}
+@media(max-width:370px){
+ body.admin-mode #side.side{left:calc(7px + env(safe-area-inset-left,0px))!important;right:calc(7px + env(safe-area-inset-right,0px))!important;padding:6px!important;gap:1px!important}
+ body.admin-mode #side.side>.nav{font-size:9px!important;padding:13px 0!important}
+}
+/* ===== END MOBILE ADMIN NAVIGATION FIX ===== */
+
 </style>
 </head>
 <body>

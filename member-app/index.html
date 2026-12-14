@@ -210,6 +210,40 @@ body.admin-mode{background:var(--bg);color:var(--text-primary);font-family:-appl
 }
 /* ===== END OVERVIEW POLISH ===== */
 
+
+/* ===== DATA-DRIVEN KPI RINGS + MOBILE NAV FIT — PRESENTATION ONLY ===== */
+.admin-mode #homeTiles .kpi-tile{position:relative;min-width:0;overflow:hidden;isolation:isolate}
+.admin-mode #homeTiles .kpi-tile:after{display:none}
+.admin-mode #homeTiles .kpi-tile .k{position:relative;z-index:2;max-width:100%;padding-right:2px}
+.admin-mode #homeTiles .kpi-ring-wrap{position:absolute;right:15px;bottom:13px;width:78px;height:78px;display:grid;place-items:center;isolation:isolate}
+.admin-mode #homeTiles .kpi-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 5px rgba(57,134,232,.10))}
+.admin-mode #homeTiles .kpi-ring circle{fill:none;stroke-width:5.5}
+.admin-mode #homeTiles .kpi-ring-track{stroke:color-mix(in srgb,var(--kpi-accent) 13%,white)}
+.admin-mode #homeTiles .kpi-ring-progress{stroke:var(--kpi-accent);stroke-linecap:round;transform:rotate(-90deg);transform-origin:32px 32px;transition:stroke-dashoffset .85s cubic-bezier(.2,.75,.25,1),stroke .3s ease}
+.admin-mode #homeTiles .kpi-ring-wrap .v{position:relative;z-index:2;margin:0;padding:0;color:var(--text-primary);font-size:30px;font-weight:800;line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.admin-mode #homeTiles .kpi-tile:nth-child(1){--kpi-accent:#3986E8}
+.admin-mode #homeTiles .kpi-tile:nth-child(2){--kpi-accent:#55B9AE}
+.admin-mode #homeTiles .kpi-tile:nth-child(3){--kpi-accent:#48B887}
+.admin-mode #homeTiles .kpi-tile:nth-child(4){--kpi-accent:#E7A66E}
+.admin-mode #homeTiles .kpi-tile:nth-child(5){--kpi-accent:#A78BDF}
+.admin-mode .side{box-sizing:border-box;max-width:100%;min-width:0}
+@media(max-width:700px){
+ .admin-mode .wrap{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+ .admin-mode .side{position:fixed;top:auto;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;min-width:0;box-sizing:border-box;display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:3px;padding:7px;overflow:hidden;overscroll-behavior:contain;border-radius:26px;z-index:100;box-shadow:0 9px 30px rgba(32,33,39,.13),0 1px 3px rgba(32,33,39,.04)}
+ .admin-mode .side>.nav{display:block;flex:1 1 20%;width:20%;min-width:0;max-width:20%;margin:0;padding:13px 2px;overflow:hidden;text-overflow:clip;white-space:nowrap;text-align:center;line-height:1.2;font-size:clamp(9px,2.55vw,11px);letter-spacing:-.025em}
+ .admin-mode .side>.nav.active{box-shadow:0 3px 10px rgba(32,33,39,.14)}
+ .admin-mode .side .admin-more-menu{position:absolute;right:5px;bottom:calc(100% + 10px);width:min(250px,calc(100vw - 48px));max-height:min(55vh,360px);overflow:auto;z-index:101}
+ .admin-mode #homeTiles .kpi-ring-wrap{width:70px;height:70px;right:12px;bottom:12px}
+ .admin-mode #homeTiles .kpi-ring-wrap .v{font-size:28px}
+}
+@media(max-width:360px){
+ .admin-mode .side{left:calc(7px + env(safe-area-inset-left,0px));right:calc(7px + env(safe-area-inset-right,0px));padding:6px;gap:1px}
+ .admin-mode .side>.nav{font-size:9px;padding:12px 1px}
+ .admin-mode #homeTiles .kpi-ring-wrap{width:64px;height:64px;right:9px;bottom:10px}
+ .admin-mode #homeTiles .kpi-ring-wrap .v{font-size:26px}
+}
+/* ===== END DATA-DRIVEN KPI RINGS + MOBILE NAV FIT ===== */
+
 </style>
 </head>
 <body>
@@ -261,7 +295,14 @@ async function loadAdminHome(){
   db.from('exercise_feedback').select('id',{count:'exact',head:true}).is('coach_response',null),
   db.from('client_assessments').select('id',{count:'exact',head:true}).in('status',['submitted','under_review','reviewing'])
  ]);
- $('homeTiles').innerHTML=[['CLIENT ACCOUNTS',c.count||0],['PROGRAMMES',p.count||0],['ACTIVE ASSIGNMENTS',a.count||0],['OPEN FEEDBACK',f.count||0],['PENDING ASSESSMENTS',assessments.count||0]].map(x=>'<div class="tile"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join('');
+ const kpis=[['CLIENT ACCOUNTS',c.count||0,'#3986E8'],['PROGRAMMES',p.count||0,'#55B9AE'],['ACTIVE ASSIGNMENTS',a.count||0,'#48B887'],['OPEN FEEDBACK',f.count||0,'#F2AD70'],['PENDING ASSESSMENTS',assessments.count||0,'#A78BDF']];
+ $('homeTiles').innerHTML=kpis.map(x=>{
+  const value=Number(x[1])||0;
+  const progress=value>0?1-Math.exp(-value/4):0;
+  const circumference=2*Math.PI*25;
+  const offset=circumference*(1-progress);
+  return '<div class="tile kpi-tile" style="--kpi-accent:'+x[2]+'"><div class="k">'+x[0]+'</div><div class="kpi-ring-wrap" role="img" aria-label="'+value+' '+x[0].toLowerCase()+'"><svg class="kpi-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="kpi-ring-track" cx="32" cy="32" r="25"></circle><circle class="kpi-ring-progress" cx="32" cy="32" r="25" style="stroke-dasharray:'+circumference.toFixed(2)+';stroke-dashoffset:'+offset.toFixed(2)+'"></circle></svg><div class="v">'+value+'</div></div></div>';
+ }).join('');
  $('homeContent').innerHTML='<div class="notice">Admin access is controlled by your FTRIVA admin role. Client accounts cannot access this control centre.</div><div class="panel section"><h2>Quick actions</h2><div class="toolbar"><button class="quick-action" onclick="showPage(\'adminProgrammes\');loadProgrammeList()">Build a programme</button><button class="quick-action" onclick="showPage(\'adminClients\');loadClients()">Assign a client</button><button class="quick-action" onclick="showPage(\'adminAssessments\');loadAssessments()">Review assessments</button><button class="quick-action" onclick="showPage(\'adminMessages\');loadAdminMessages()">Member messages</button><button class="quick-action" onclick="showPage(\'adminFeedback\');loadFeedback()">Review feedback</button></div></div>';
 }async function loadMemberHome(){const [a,p,m,w,f]=await Promise.all([db.from('programme_assignments').select('id,programme_id,version_id,status,start_date,programmes(title,description,goal,duration_weeks),programme_versions(snapshot)').eq('user_id',user.id).eq('status','active').order('created_at',{ascending:false}),db.from('purchases').select('package_code,status,amount_minor,currency').eq('user_id',user.id).order('created_at',{ascending:false}),db.from('memberships').select('tier,status,current_period_end').eq('user_id',user.id),db.from('workout_logs').select('id',{count:'exact',head:true}).eq('user_id',user.id),db.from('exercise_feedback').select('id',{count:'exact',head:true}).eq('user_id',user.id)]);const activeMembership=(m.data||[]).find(x=>x.status==='active'&&(!x.current_period_end||new Date(x.current_period_end)>new Date()));$('homeTiles').innerHTML=[['ASSIGNED PROGRAMMES',(a.data||[]).length],['ACTIVE MEMBERSHIP',activeMembership?.tier||'—'],['WORKOUTS LOGGED',w.count||0],['FEEDBACK SENT',f.count||0]].map(x=>'<div class="tile"><div class="k">'+x[0]+'</div><div class="v">'+esc(x[1])+'</div></div>').join('');let purchases=(p.data||[]).map(x=>'<div class="item"><b>'+esc(x.package_code)+'</b><span class="badge">'+esc(x.status.toUpperCase())+' · R'+(Number(x.amount_minor)/100).toFixed(2)+'</span></div>').join('');let memberships=(m.data||[]).map(x=>'<div class="item"><b>'+esc(x.tier)+' membership</b><span class="badge">'+esc(x.status.toUpperCase())+'</span></div>').join('');$('homeContent').innerHTML='<div class="section"><h2>Your current programmes</h2>'+((a.data||[]).length?(a.data||[]).map(x=>'<div class="item"><div><b>'+esc(x.programmes?.title||'Training programme')+'</b><p class="muted">'+esc(x.programmes?.description||'')+'</p></div><button class="btn dark small" onclick="showPage(\'programmes\');loadMemberProgrammes()">Open programme</button></div>').join(''):'<div class="empty">Your assigned training programmes will appear here once your programme has been prepared by FTRIVA.</div>')+'</div><div class="section"><h2>Purchases & membership</h2>'+(purchases+memberships||'<div class="empty">No purchases or memberships are linked to this account yet.</div>')+'</div>';}
 async function loadMemberProgrammes(){const {data,error}=await db.from('programme_assignments').select('id,programme_id,version_id,status,start_date,end_date,coach_notes,programmes(title,description,goal,duration_weeks),programme_versions(snapshot)').eq('user_id',user.id).eq('status','active').order('created_at',{ascending:false});if(error){$('memberProgrammes').innerHTML='<div class="notice">'+esc(error.message)+'</div>';return;}const assignments=data||[];$('memberProgrammes').innerHTML=assignments.length?assignments.map(a=>renderAssignment(a)).join(''):'<div class="empty">No active programme assignments yet. Your FTRIVA coach will add your programme here.</div>';}

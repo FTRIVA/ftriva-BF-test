@@ -313,7 +313,8 @@ body.admin-mode{background:var(--bg);color:var(--text-primary);font-family:-appl
  body.admin-mode #side.side>.nav{flex:1 1 0!important;width:20%!important;min-width:0!important;max-width:none!important;padding:13px 1px!important;font-size:clamp(8px,2.6vw,11px)!important;letter-spacing:-.035em!important;white-space:nowrap!important;text-align:center!important;line-height:1.15!important}
 }
 @media(max-width:370px){body.admin-mode #side.side{width:calc(100vw - 18px)!important;padding:6px!important;gap:1px!important}body.admin-mode #side.side>.nav{font-size:8px!important;padding:12px 0!important}}
-\n</style>
+
+</style>
 </head>
 <body>
 <header class="top"><div class="brand">FTRIVA<small>FIT. TRAIN. THRIVE.</small></div><div class="topright"><span id="userEmail" class="useremail"></span><button id="logout" class="hidden">Log out</button></div></header>
@@ -467,7 +468,8 @@ $('libraryForm').onsubmit=async e=>{e.preventDefault();const row={name:$('libNam
 async function loadCommerce(){const [p,m]=await Promise.all([db.from('purchases').select('provider_reference,customer_email,package_code,amount_minor,currency,status,verified_at').order('created_at',{ascending:false}).limit(100),db.from('memberships').select('provider_subscription_reference,customer_email,tier,status,current_period_end,cancel_at_period_end').order('created_at',{ascending:false}).limit(100)]);$('commerceList').innerHTML='<div class="section"><h2>Programme purchases</h2><div class="tablewrap"><table><thead><tr><th>EMAIL</th><th>PACKAGE</th><th>AMOUNT</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>'+((p.data||[]).map(x=>'<tr><td>'+esc(x.customer_email)+'</td><td>'+esc(x.package_code)+'</td><td>R'+(Number(x.amount_minor)/100).toFixed(2)+'</td><td>'+esc(x.status)+'</td><td>'+(x.verified_at?new Date(x.verified_at).toLocaleDateString():'—')+'</td></tr>').join('')||'<tr><td colspan="5">No purchases recorded.</td></tr>')+'</tbody></table></div></div><div class="section"><h2>Memberships</h2><div class="tablewrap"><table><thead><tr><th>EMAIL</th><th>TIER</th><th>STATUS</th><th>NEXT PAYMENT</th></tr></thead><tbody>'+((m.data||[]).map(x=>'<tr><td>'+esc(x.customer_email)+'</td><td>'+esc(x.tier)+'</td><td>'+esc(x.status)+(x.cancel_at_period_end?' · Cancels at period end':'')+'</td><td>'+(x.current_period_end?new Date(x.current_period_end).toLocaleDateString():'—')+'</td></tr>').join('')||'<tr><td colspan="4">No memberships recorded.</td></tr>')+'</tbody></table></div></div>';}
 db.auth.getSession().then(({data})=>{if(data.session)boot().catch(e=>{console.error(e);$('auth').classList.remove('hidden');message('authMsg',e.message||'Unable to load your FTRIVA account.');});});
 </script>
-<script>\n
+<script>
+
 (function(){
  if(window.__ftrivaNestedAdminInstalled)return;window.__ftrivaNestedAdminInstalled=true;
  const el=id=>document.getElementById(id),pg=id=>el(id+'Page'),hide=(n,v)=>{if(n){n.hidden=!!v;n.classList.toggle('hidden',!!v);}};
@@ -490,4 +492,6 @@ db.auth.getSession().then(({data})=>{if(data.session)boot().catch(e=>{console.er
  const bodyWatch=new MutationObserver(init);bodyWatch.observe(document.body,{attributes:true,attributeFilter:['class']});if(document.body.classList.contains('admin-mode'))init();
  const app=el('app');if(app)new MutationObserver(init).observe(app,{attributes:true,attributeFilter:['class']});
 })();
-\n</script>\n<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script></body></html>
+
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script></body></html>
